@@ -17,7 +17,7 @@ class _Memory:
         res: Dict[str, Any] = self._t.call("kimetsu_brain_memory_search", _clean({"query": query, **kw}))
         return res
 
-    def add(self, text: str, *, scope: Optional[str] = None, kind: Optional[str] = None, **kw: Any) -> Memory:
+    def add(self, text: str, *, scope: str, kind: Optional[str] = None, **kw: Any) -> Memory:
         return Memory.model_validate(
             self._t.call("kimetsu_brain_memory_add", _clean({"text": text, "scope": scope, "kind": kind, **kw}))
         )
@@ -30,20 +30,21 @@ class _Memory:
         res: Dict[str, Any] = self._t.call("kimetsu_brain_memory_top", _clean(kw))
         return res
 
-    def accept(self, memory_id: str, **kw: Any) -> Dict[str, Any]:
-        res: Dict[str, Any] = self._t.call("kimetsu_brain_memory_accept", _clean({"id": memory_id, **kw}))
+    def accept(self, proposal_id: str, **kw: Any) -> Dict[str, Any]:
+        res: Dict[str, Any] = self._t.call("kimetsu_brain_memory_accept", _clean({"proposal_id": proposal_id, **kw}))
         return res
 
-    def reject(self, memory_id: str, **kw: Any) -> Dict[str, Any]:
-        res: Dict[str, Any] = self._t.call("kimetsu_brain_memory_reject", _clean({"id": memory_id, **kw}))
+    def reject(self, proposal_id: str, **kw: Any) -> Dict[str, Any]:
+        res: Dict[str, Any] = self._t.call("kimetsu_brain_memory_reject", _clean({"proposal_id": proposal_id, **kw}))
         return res
 
     def invalidate(self, memory_id: str, **kw: Any) -> Dict[str, Any]:
-        res: Dict[str, Any] = self._t.call("kimetsu_brain_memory_invalidate", _clean({"id": memory_id, **kw}))
+        res: Dict[str, Any] = self._t.call("kimetsu_brain_memory_invalidate", _clean({"memory_id": memory_id, **kw}))
         return res
 
-    def blame(self, memory_id: str, **kw: Any) -> Dict[str, Any]:
-        res: Dict[str, Any] = self._t.call("kimetsu_brain_memory_blame", _clean({"id": memory_id, **kw}))
+    def blame(self, run_id: str, **kw: Any) -> Dict[str, Any]:
+        """Per-run citation attribution: which memories a run cited. Pass a run_id (ULID)."""
+        res: Dict[str, Any] = self._t.call("kimetsu_brain_memory_blame", _clean({"run_id": run_id, **kw}))
         return res
 
     def proposals(self, **kw: Any) -> Dict[str, Any]:
@@ -89,8 +90,8 @@ class _Benchmark:
         res: Dict[str, Any] = self._t.call("kimetsu_benchmark_context", _clean({"query": query, **kw}))
         return res
 
-    def record_outcome(self, **kw: Any) -> Dict[str, Any]:
-        res: Dict[str, Any] = self._t.call("kimetsu_benchmark_record_outcome", _clean(kw))
+    def record_outcome(self, task: str, **kw: Any) -> Dict[str, Any]:
+        res: Dict[str, Any] = self._t.call("kimetsu_benchmark_record_outcome", _clean({"task": task, **kw}))
         return res
 
 
@@ -115,7 +116,7 @@ class KimetsuClient:
             self._t.call("kimetsu_brain_context", _clean({"query": query, "tags": tags, **kw}))
         )
 
-    def record(self, lesson: str, *, tags: Optional[List[str]] = None,
+    def record(self, lesson: str, *, tags: List[str],
                kind: Optional[str] = None, **kw: Any) -> Dict[str, Any]:
         res: Dict[str, Any] = self._t.call(
             "kimetsu_brain_record", _clean({"lesson": lesson, "tags": tags, "kind": kind, **kw})

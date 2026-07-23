@@ -1,3 +1,5 @@
+import pytest
+
 from kimetsu import KimetsuClient
 
 
@@ -29,3 +31,14 @@ def test_env_fallback(monkeypatch):
     monkeypatch.setenv("KIMETSU_REMOTE_REPO", "web")
     c = KimetsuClient()   # must not raise
     assert c is not None
+
+
+def test_required_args_enforced_by_signature():
+    t = FakeTransport()
+    c = KimetsuClient(transport=t)
+    with pytest.raises(TypeError):
+        c.record("no tags")          # tags is required
+    with pytest.raises(TypeError):
+        c.memory.add("no scope")     # scope is required
+    with pytest.raises(TypeError):
+        c.benchmark.record_outcome() # task is required

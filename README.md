@@ -59,7 +59,7 @@ the matching constructor arg is omitted). Optional `timeout` (default 30s).
 | `memory.accept` | `kimetsu_brain_memory_accept` |
 | `memory.reject` | `kimetsu_brain_memory_reject` |
 | `memory.invalidate` | `kimetsu_brain_memory_invalidate` |
-| `memory.blame` | `kimetsu_brain_memory_blame` |
+| `memory.blame` | `kimetsu_brain_memory_blame` (per-run citation attribution — pass a `run_id`, returns which memories that run cited) |
 | `memory.proposals` | `kimetsu_brain_memory_proposals` |
 | `memory.conflicts` | `kimetsu_brain_memory_conflicts` |
 | `memory.conflict_resolve` | `kimetsu_brain_conflict_resolve` |
@@ -71,7 +71,13 @@ the matching constructor arg is omitted). Optional `timeout` (default 30s).
 
 (`AsyncKimetsuClient` mirrors every method with `await`.)
 
+Required arguments: `record` requires `tags`, `memory.add` requires `scope`,
+and `benchmark.record_outcome` requires `task` — all three raise `TypeError`
+if omitted, e.g. `client.benchmark.record_outcome(task="my-task", passed=True)`.
+
 ## Errors
+
+All error types are exported from the top level: `from kimetsu import KimetsuAuthError`.
 
 `KimetsuError` (base), `KimetsuAuthError` (401/403), `KimetsuRateLimitError`
 (429, `.retry_after`), `KimetsuToolError` (JSON-RPC tool error, `.code`),

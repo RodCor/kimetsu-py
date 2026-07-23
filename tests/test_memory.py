@@ -17,10 +17,10 @@ def test_memory_methods_map_to_tools():
     c.memory.add("m", scope="project", kind="fact")
     c.memory.list()
     c.memory.top()
-    c.memory.accept("id1")
-    c.memory.reject("id2")
-    c.memory.invalidate("id3")
-    c.memory.blame("id4")
+    c.memory.accept("prop1")
+    c.memory.reject("prop2")
+    c.memory.invalidate("mem3")
+    c.memory.blame("run4")
     c.memory.proposals()
     c.memory.conflicts()
     c.memory.conflict_resolve()
@@ -34,4 +34,7 @@ def test_memory_methods_map_to_tools():
         "kimetsu_brain_conflict_resolve", "kimetsu_brain_prune",
     ]
     assert t.calls[1][1] == {"text": "m", "scope": "project", "kind": "fact"}
-    assert t.calls[4][1] == {"id": "id1"}
+    assert t.calls[4][1] == {"proposal_id": "prop1"}   # accept
+    assert t.calls[5][1] == {"proposal_id": "prop2"}   # reject
+    assert t.calls[6][1] == {"memory_id": "mem3"}      # invalidate
+    assert t.calls[7][1] == {"run_id": "run4"}         # blame

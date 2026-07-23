@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 import itertools
 from typing import Any
 from typing import Dict
@@ -95,6 +96,7 @@ class AsyncTransport:
         self._ids = itertools.count(1)
         self._client = client or httpx.AsyncClient(timeout=timeout)
         self._initialized = False
+        self._init_lock = asyncio.Lock()
 
     async def _post(self, payload: Dict[str, Any]) -> Dict[str, Any]:
         resp = await self._client.post(self._url, headers=self._headers, json=payload)
@@ -107,11 +109,14 @@ class AsyncTransport:
     async def _ensure_init(self) -> None:
         if self._initialized:
             return
-        result = await self._post(_build_initialize(next(self._ids), self._protocol_version))
-        got = result.get("protocolVersion")
-        if got and got != self._protocol_version:
-            raise KimetsuProtocolError(f"server protocol {got} != {self._protocol_version}")
-        self._initialized = True
+        async with self._init_lock:
+            if self._initialized:
+                return
+            result = await self._post(_build_initialize(next(self._ids), self._protocol_version))
+            got = result.get("protocolVersion")
+            if got and got != self._protocol_version:
+                raise KimetsuProtocolError(f"server protocol {got} != {self._protocol_version}")
+            self._initialized = True
 
     async def call(self, name: str, arguments: Dict[str, Any]) -> Dict[str, Any]:
         await self._ensure_init()
