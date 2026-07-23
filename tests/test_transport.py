@@ -39,3 +39,24 @@ def test_transport_call_hits_endpoint():
     t = SyncTransport("https://brain.test", "tok_x", "web")
     assert t.call("kimetsu_brain_status", {}) == {"ok": True}
     assert route.calls.last.request.headers["authorization"] == "Bearer tok_x"
+
+
+@respx.mock
+def test_non_json_error_body_maps_to_typed_error():
+    # A 401 with an HTML gateway body must raise KimetsuAuthError, not a JSON decode error.
+    respx.post("https://brain.test/mcp/web").mock(
+        return_value=httpx.Response(401, text="<html>401 Unauthorized</html>")
+    )
+    t = SyncTransport("https://brain.test", "tok_x", "web")
+    with pytest.raises(KimetsuAuthError):
+        t.call("kimetsu_brain_status", {})
+
+
+def test_retry_after_http_date_degrades_to_none():
+    from kimetsu.errors import KimetsuRateLimitError
+    try:
+        parse_envelope(429, {}, {"retry-after": "Wed, 21 Oct 2026 07:28:00 GMT"})
+    except KimetsuRateLimitError as e:
+        assert e.retry_after is None
+    else:
+        raise AssertionError("expected KimetsuRateLimitError")

@@ -31,8 +31,13 @@ def parse_envelope(status_code: int, body: Dict[str, Any], headers: Dict[str, st
         raise KimetsuAuthError(f"authentication failed (HTTP {status_code})")
     if status_code == 429:
         ra = headers.get("retry-after")
-        raise KimetsuRateLimitError("rate limited (HTTP 429)",
-                                    retry_after=float(ra) if ra else None)
+        retry_after: Optional[float] = None
+        if ra:
+            try:
+                retry_after = float(ra)
+            except ValueError:
+                retry_after = None
+        raise KimetsuRateLimitError("rate limited (HTTP 429)", retry_after=retry_after)
     if status_code >= 400:
         raise KimetsuProtocolError(f"unexpected HTTP {status_code}")
     if "error" in body:
@@ -57,7 +62,11 @@ class SyncTransport:
 
     def _post(self, payload: Dict[str, Any]) -> Dict[str, Any]:
         resp = self._client.post(self._url, headers=self._headers, json=payload)
-        return parse_envelope(resp.status_code, resp.json() if resp.content else {}, dict(resp.headers))
+        try:
+            body = resp.json() if resp.content else {}
+        except ValueError:
+            body = {}
+        return parse_envelope(resp.status_code, body, dict(resp.headers))
 
     def _ensure_init(self) -> None:
         if self._initialized:
