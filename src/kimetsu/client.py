@@ -9,7 +9,58 @@ def _clean(d: Dict[str, Any]) -> Dict[str, Any]:
 
 
 class _Memory:
-    def __init__(self, t: Any) -> None: self._t = t
+    def __init__(self, t: Any) -> None:
+        self._t = t
+
+    def search(self, query: str, **kw: Any) -> Dict[str, Any]:
+        res: Dict[str, Any] = self._t.call("kimetsu_brain_memory_search", _clean({"query": query, **kw}))
+        return res
+
+    def add(self, text: str, *, scope: Optional[str] = None, kind: Optional[str] = None, **kw: Any) -> Dict[str, Any]:
+        res: Dict[str, Any] = self._t.call(
+            "kimetsu_brain_memory_add", _clean({"text": text, "scope": scope, "kind": kind, **kw})
+        )
+        return res
+
+    def list(self, **kw: Any) -> Dict[str, Any]:
+        res: Dict[str, Any] = self._t.call("kimetsu_brain_memory_list", _clean(kw))
+        return res
+
+    def top(self, **kw: Any) -> Dict[str, Any]:
+        res: Dict[str, Any] = self._t.call("kimetsu_brain_memory_top", _clean(kw))
+        return res
+
+    def accept(self, memory_id: str, **kw: Any) -> Dict[str, Any]:
+        res: Dict[str, Any] = self._t.call("kimetsu_brain_memory_accept", _clean({"id": memory_id, **kw}))
+        return res
+
+    def reject(self, memory_id: str, **kw: Any) -> Dict[str, Any]:
+        res: Dict[str, Any] = self._t.call("kimetsu_brain_memory_reject", _clean({"id": memory_id, **kw}))
+        return res
+
+    def invalidate(self, memory_id: str, **kw: Any) -> Dict[str, Any]:
+        res: Dict[str, Any] = self._t.call("kimetsu_brain_memory_invalidate", _clean({"id": memory_id, **kw}))
+        return res
+
+    def blame(self, memory_id: str, **kw: Any) -> Dict[str, Any]:
+        res: Dict[str, Any] = self._t.call("kimetsu_brain_memory_blame", _clean({"id": memory_id, **kw}))
+        return res
+
+    def proposals(self, **kw: Any) -> Dict[str, Any]:
+        res: Dict[str, Any] = self._t.call("kimetsu_brain_memory_proposals", _clean(kw))
+        return res
+
+    def conflicts(self, **kw: Any) -> Dict[str, Any]:
+        res: Dict[str, Any] = self._t.call("kimetsu_brain_memory_conflicts", _clean(kw))
+        return res
+
+    def conflict_resolve(self, **kw: Any) -> Dict[str, Any]:
+        res: Dict[str, Any] = self._t.call("kimetsu_brain_conflict_resolve", _clean(kw))
+        return res
+
+    def prune(self, **kw: Any) -> Dict[str, Any]:
+        res: Dict[str, Any] = self._t.call("kimetsu_brain_prune", _clean(kw))
+        return res
 
 
 class _Config:
