@@ -64,15 +64,34 @@ class _Memory:
 
 
 class _Config:
-    def __init__(self, t: Any) -> None: self._t = t
+    def __init__(self, t: Any) -> None:
+        self._t = t
+
+    def show(self, **kw: Any) -> Dict[str, Any]:
+        res: Dict[str, Any] = self._t.call("kimetsu_brain_config_show", _clean(kw))
+        return res
 
 
 class _Models:
-    def __init__(self, t: Any) -> None: self._t = t
+    def __init__(self, t: Any) -> None:
+        self._t = t
+
+    def list(self, **kw: Any) -> Dict[str, Any]:
+        res: Dict[str, Any] = self._t.call("kimetsu_brain_model_list", _clean(kw))
+        return res
 
 
 class _Benchmark:
-    def __init__(self, t: Any) -> None: self._t = t
+    def __init__(self, t: Any) -> None:
+        self._t = t
+
+    def context(self, query: str, **kw: Any) -> Dict[str, Any]:
+        res: Dict[str, Any] = self._t.call("kimetsu_benchmark_context", _clean({"query": query, **kw}))
+        return res
+
+    def record_outcome(self, **kw: Any) -> Dict[str, Any]:
+        res: Dict[str, Any] = self._t.call("kimetsu_benchmark_record_outcome", _clean(kw))
+        return res
 
 
 class KimetsuClient:
