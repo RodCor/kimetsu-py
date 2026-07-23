@@ -1,0 +1,70 @@
+from __future__ import annotations
+from typing import Any, Dict, List, Optional
+import os
+from ._transport import SyncTransport
+
+
+def _clean(d: Dict[str, Any]) -> Dict[str, Any]:
+    return {k: v for k, v in d.items() if v is not None}
+
+
+class _Memory:
+    def __init__(self, t: Any) -> None: self._t = t
+
+
+class _Config:
+    def __init__(self, t: Any) -> None: self._t = t
+
+
+class _Models:
+    def __init__(self, t: Any) -> None: self._t = t
+
+
+class _Benchmark:
+    def __init__(self, t: Any) -> None: self._t = t
+
+
+class KimetsuClient:
+    def __init__(self, base_url: Optional[str] = None, token: Optional[str] = None,
+                 repo: Optional[str] = None, *, timeout: float = 30.0,
+                 transport: Optional[Any] = None) -> None:
+        if transport is not None:
+            self._t = transport
+        else:
+            base_url = base_url or os.environ["KIMETSU_REMOTE_URL"]
+            token = token or os.environ["KIMETSU_REMOTE_TOKEN"]
+            repo = repo or os.environ["KIMETSU_REMOTE_REPO"]
+            self._t = SyncTransport(base_url, token, repo, timeout=timeout)
+        self.memory = _Memory(self._t)
+        self.config = _Config(self._t)
+        self.models = _Models(self._t)
+        self.benchmark = _Benchmark(self._t)
+
+    def context(self, query: str, *, tags: Optional[List[str]] = None, **kw: Any) -> Dict[str, Any]:
+        res: Dict[str, Any] = self._t.call("kimetsu_brain_context", _clean({"query": query, "tags": tags, **kw}))
+        return res
+
+    def record(self, lesson: str, *, tags: Optional[List[str]] = None,
+               kind: Optional[str] = None, **kw: Any) -> Dict[str, Any]:
+        res: Dict[str, Any] = self._t.call(
+            "kimetsu_brain_record", _clean({"lesson": lesson, "tags": tags, "kind": kind, **kw})
+        )
+        return res
+
+    def status(self) -> Dict[str, Any]:
+        res: Dict[str, Any] = self._t.call("kimetsu_brain_status", {})
+        return res
+
+    def insights(self) -> Dict[str, Any]:
+        res: Dict[str, Any] = self._t.call("kimetsu_brain_insights", {})
+        return res
+
+    def close(self) -> None:
+        if hasattr(self._t, "close"):
+            self._t.close()
+
+    def __enter__(self) -> "KimetsuClient":
+        return self
+
+    def __exit__(self, *exc: Any) -> None:
+        self.close()
