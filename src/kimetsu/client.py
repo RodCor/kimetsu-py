@@ -2,6 +2,7 @@ from __future__ import annotations
 from typing import Any, Dict, List, Optional
 import os
 from ._transport import SyncTransport
+from .models import Context, Memory, Status
 
 
 def _clean(d: Dict[str, Any]) -> Dict[str, Any]:
@@ -16,11 +17,10 @@ class _Memory:
         res: Dict[str, Any] = self._t.call("kimetsu_brain_memory_search", _clean({"query": query, **kw}))
         return res
 
-    def add(self, text: str, *, scope: Optional[str] = None, kind: Optional[str] = None, **kw: Any) -> Dict[str, Any]:
-        res: Dict[str, Any] = self._t.call(
-            "kimetsu_brain_memory_add", _clean({"text": text, "scope": scope, "kind": kind, **kw})
+    def add(self, text: str, *, scope: Optional[str] = None, kind: Optional[str] = None, **kw: Any) -> Memory:
+        return Memory.model_validate(
+            self._t.call("kimetsu_brain_memory_add", _clean({"text": text, "scope": scope, "kind": kind, **kw}))
         )
-        return res
 
     def list(self, **kw: Any) -> Dict[str, Any]:
         res: Dict[str, Any] = self._t.call("kimetsu_brain_memory_list", _clean(kw))
@@ -110,9 +110,10 @@ class KimetsuClient:
         self.models = _Models(self._t)
         self.benchmark = _Benchmark(self._t)
 
-    def context(self, query: str, *, tags: Optional[List[str]] = None, **kw: Any) -> Dict[str, Any]:
-        res: Dict[str, Any] = self._t.call("kimetsu_brain_context", _clean({"query": query, "tags": tags, **kw}))
-        return res
+    def context(self, query: str, *, tags: Optional[List[str]] = None, **kw: Any) -> Context:
+        return Context.model_validate(
+            self._t.call("kimetsu_brain_context", _clean({"query": query, "tags": tags, **kw}))
+        )
 
     def record(self, lesson: str, *, tags: Optional[List[str]] = None,
                kind: Optional[str] = None, **kw: Any) -> Dict[str, Any]:
@@ -121,9 +122,8 @@ class KimetsuClient:
         )
         return res
 
-    def status(self) -> Dict[str, Any]:
-        res: Dict[str, Any] = self._t.call("kimetsu_brain_status", {})
-        return res
+    def status(self) -> Status:
+        return Status.model_validate(self._t.call("kimetsu_brain_status", {}))
 
     def insights(self) -> Dict[str, Any]:
         res: Dict[str, Any] = self._t.call("kimetsu_brain_insights", {})
