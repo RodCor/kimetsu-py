@@ -42,3 +42,23 @@ def test_required_args_enforced_by_signature():
         c.memory.add("no scope")     # scope is required
     with pytest.raises(TypeError):
         c.benchmark.record_outcome() # task is required
+
+
+def test_cite_is_reachable():
+    """Citations are the signal the brain's ranking learns from — usefulness
+    decay, the trust module's corroboration rule, and skill graduation all key
+    off them. A client that cannot cite leaves the brain unable to tell what
+    worked from what merely got retrieved, and the tool existed with no way to
+    call it from here."""
+    t = FakeTransport()
+    c = KimetsuClient(transport=t)
+    c.cite("01ABC")
+    assert t.calls == [("kimetsu_brain_cite", {"memory_id": "01ABC"})]
+
+
+def test_call_reaches_a_tool_the_sdk_does_not_model():
+    """The brain grows tools faster than this package is republished."""
+    t = FakeTransport()
+    c = KimetsuClient(transport=t)
+    c.call("kimetsu_brain_some_future_tool", a=1, b=None)
+    assert t.calls == [("kimetsu_brain_some_future_tool", {"a": 1})]

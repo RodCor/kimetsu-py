@@ -121,6 +121,16 @@ class AsyncKimetsuClient:
         res: Dict[str, Any] = await self._t.call("kimetsu_brain_insights", {})
         return res
 
+    async def cite(self, memory_id: str, **kw: Any) -> Dict[str, Any]:
+        """Record that a memory materially helped. See `KimetsuClient.cite`."""
+        res: Dict[str, Any] = await self._t.call("kimetsu_brain_cite", _clean({"memory_id": memory_id, **kw}))
+        return res
+
+    async def call(self, name: str, **kw: Any) -> Dict[str, Any]:
+        """Call any tool by name. See `KimetsuClient.call`."""
+        res: Dict[str, Any] = await self._t.call(name, _clean(kw))
+        return res
+
     async def aclose(self) -> None:
         if hasattr(self._t, "aclose"):
             await self._t.aclose()

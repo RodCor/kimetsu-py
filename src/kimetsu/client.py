@@ -130,6 +130,26 @@ class KimetsuClient:
         res: Dict[str, Any] = self._t.call("kimetsu_brain_insights", {})
         return res
 
+    def cite(self, memory_id: str, **kw: Any) -> Dict[str, Any]:
+        """Record that a memory materially helped.
+
+        The signal the brain's ranking actually learns from: usefulness decay,
+        the trust module's corroboration rule, and skill graduation all key off
+        citations. A client that never cites leaves the brain unable to tell
+        what worked from what merely got retrieved.
+        """
+        res: Dict[str, Any] = self._t.call("kimetsu_brain_cite", _clean({"memory_id": memory_id, **kw}))
+        return res
+
+    def call(self, name: str, **kw: Any) -> Dict[str, Any]:
+        """Call any tool by name, including ones newer than this SDK.
+
+        The brain grows tools faster than the SDK is republished, and a client
+        with no way to reach a new one sends its users back to shelling out.
+        """
+        res: Dict[str, Any] = self._t.call(name, _clean(kw))
+        return res
+
     def close(self) -> None:
         if hasattr(self._t, "close"):
             self._t.close()
