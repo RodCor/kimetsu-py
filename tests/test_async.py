@@ -1,7 +1,9 @@
 import json
+
 import httpx
 import pytest
 import respx
+
 from kimetsu import AsyncKimetsuClient
 
 

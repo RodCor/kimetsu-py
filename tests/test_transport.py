@@ -2,7 +2,7 @@ import httpx
 import pytest
 import respx
 
-from kimetsu._transport import build_call, parse_envelope, SyncTransport
+from kimetsu._transport import SyncTransport, build_call, parse_envelope
 from kimetsu.errors import KimetsuAuthError, KimetsuRateLimitError, KimetsuToolError
 
 

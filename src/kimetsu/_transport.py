@@ -2,32 +2,32 @@ from __future__ import annotations
 
 import asyncio
 import itertools
-from typing import Any
-from typing import Dict
-from typing import Optional
+from typing import Any, Optional
 
 import httpx
 
-from .errors import KimetsuAuthError
-from .errors import KimetsuProtocolError
-from .errors import KimetsuRateLimitError
-from .errors import KimetsuToolError
+from .errors import (
+    KimetsuAuthError,
+    KimetsuProtocolError,
+    KimetsuRateLimitError,
+    KimetsuToolError,
+)
 
 PROTOCOL_VERSION = "2024-11-05"
 
 
-def build_call(name: str, arguments: Dict[str, Any], *, request_id: int) -> Dict[str, Any]:
+def build_call(name: str, arguments: dict[str, Any], *, request_id: int) -> dict[str, Any]:
     return {"jsonrpc": "2.0", "id": request_id, "method": "tools/call",
             "params": {"name": name, "arguments": arguments}}
 
 
-def _build_initialize(request_id: int, protocol_version: str) -> Dict[str, Any]:
+def _build_initialize(request_id: int, protocol_version: str) -> dict[str, Any]:
     return {"jsonrpc": "2.0", "id": request_id, "method": "initialize",
             "params": {"protocolVersion": protocol_version, "capabilities": {},
                        "clientInfo": {"name": "kimetsu-py", "version": "0.1.0"}}}
 
 
-def parse_envelope(status_code: int, body: Dict[str, Any], headers: Dict[str, str]) -> Dict[str, Any]:
+def parse_envelope(status_code: int, body: dict[str, Any], headers: dict[str, str]) -> dict[str, Any]:
     if status_code in (401, 403):
         raise KimetsuAuthError(f"authentication failed (HTTP {status_code})")
     if status_code == 429:
@@ -46,7 +46,7 @@ def parse_envelope(status_code: int, body: Dict[str, Any], headers: Dict[str, st
         raise KimetsuToolError(err.get("message", "tool error"), code=err.get("code"))
     if "result" not in body:
         raise KimetsuProtocolError("missing result in JSON-RPC envelope")
-    result: Dict[str, Any] = body["result"]
+    result: dict[str, Any] = body["result"]
     return result
 
 
@@ -61,7 +61,7 @@ class SyncTransport:
         self._client = client or httpx.Client(timeout=timeout)
         self._initialized = False
 
-    def _post(self, payload: Dict[str, Any]) -> Dict[str, Any]:
+    def _post(self, payload: dict[str, Any]) -> dict[str, Any]:
         resp = self._client.post(self._url, headers=self._headers, json=payload)
         try:
             body = resp.json() if resp.content else {}
@@ -78,7 +78,7 @@ class SyncTransport:
             raise KimetsuProtocolError(f"server protocol {got} != {self._protocol_version}")
         self._initialized = True
 
-    def call(self, name: str, arguments: Dict[str, Any]) -> Dict[str, Any]:
+    def call(self, name: str, arguments: dict[str, Any]) -> dict[str, Any]:
         self._ensure_init()
         return self._post(build_call(name, arguments, request_id=next(self._ids)))
 
@@ -98,7 +98,7 @@ class AsyncTransport:
         self._initialized = False
         self._init_lock = asyncio.Lock()
 
-    async def _post(self, payload: Dict[str, Any]) -> Dict[str, Any]:
+    async def _post(self, payload: dict[str, Any]) -> dict[str, Any]:
         resp = await self._client.post(self._url, headers=self._headers, json=payload)
         try:
             body = resp.json() if resp.content else {}
@@ -118,7 +118,7 @@ class AsyncTransport:
                 raise KimetsuProtocolError(f"server protocol {got} != {self._protocol_version}")
             self._initialized = True
 
-    async def call(self, name: str, arguments: Dict[str, Any]) -> Dict[str, Any]:
+    async def call(self, name: str, arguments: dict[str, Any]) -> dict[str, Any]:
         await self._ensure_init()
         return await self._post(build_call(name, arguments, request_id=next(self._ids)))
 
