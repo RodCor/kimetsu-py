@@ -1,4 +1,4 @@
-from kimetsu.models import Context, Status, Memory
+from kimetsu.models import Context, Memory, Status
 
 
 def test_models_parse_and_tolerate_extra():

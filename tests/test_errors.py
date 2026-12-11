@@ -1,7 +1,11 @@
 from kimetsu.errors import (
-    KimetsuError, KimetsuAuthError, KimetsuRateLimitError,
-    KimetsuToolError, KimetsuProtocolError,
+    KimetsuAuthError,
+    KimetsuError,
+    KimetsuProtocolError,
+    KimetsuRateLimitError,
+    KimetsuToolError,
 )
+
 
 def test_hierarchy():
     for cls in (KimetsuAuthError, KimetsuRateLimitError, KimetsuToolError, KimetsuProtocolError):
